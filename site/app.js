@@ -13,7 +13,7 @@ const SHORT = ["Licences", "Per 1,000 km²", "Activities", "Licensees", "Matched
 function chart(lgas) {
   const rows = [...lgas].sort((a, b) => b.epa_activities - a.epa_activities).slice(0, 15);
   const box = $("#chart"), w = box.clientWidth - 24; // minus #chart padding
-  if (!w) return;
+  if (w <= 0) return; // 分頁隱藏時寬度為 0
   const small = w < 600, lw = small ? 0 : 290, rh = small ? 44 : 30, max = Math.max(...rows.map(r => Math.max(r.epa_activities, r.npi_facilities_2014_15)));
   const el = (tag, attrs, text) => {
     const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -59,6 +59,24 @@ function cards(sel, list) {
   }));
 }
 
+const LAND = [
+  ["land_total_ha", "Surveyed land 2018 (ha)"], ["land_developed_ha", "Developed (ha)"], ["land_vacant_ha", "Vacant (ha)"],
+  ["land_agricultural_ha", "Agricultural (ha)"], ["land_vacant_pct", "Vacant %"], ["employment_zone_ha_2026", "Employment zoning 2026 (ha)"],
+  ["unemployment_rate_pct_jun2026", "Unemployment % (Jun 2026)"], ["labour_force_jun2026", "Labour force (Jun 2026)"]
+];
+
+function landTable(lgas) {
+  const key = $("#lsort").value, needle = $("#lq").value.trim().toLowerCase();
+  const rows = lgas.filter(r => r.lga.toLowerCase().includes(needle)).sort((a, b) =>
+    (a[key] === null) - (b[key] === null) || b[key] - a[key] || a.lga.localeCompare(b.lga));
+  table("#land", ["Council area", ...LAND.map(c => c[1])], rows.map(r => [r.lga, ...LAND.map(([k]) =>
+    r[k] === null && k.startsWith("land_") ? "Not surveyed" : r[k])]));
+  document.querySelectorAll("#land tbody tr").forEach(tr => [...tr.children].forEach((td, i) => {
+    if (i) { td.dataset.label = LAND[i - 1][1]; td.className = "n"; }
+  }));
+  $("#lcount").textContent = `${rows.length} of ${lgas.length} areas`;
+}
+
 fetch("data/public.json").then(r => r.json()).then(d => {
   const m = d.metrics, v = k => fmt(m[k].value), den = k => fmt(m[k].denominator);
   document.querySelectorAll(".mc").forEach(e => e.textContent = d.thresholds.min_cell);
@@ -76,6 +94,15 @@ fetch("data/public.json").then(r => r.json()).then(d => {
     [`${v("sa_suppliers_in_asic_pct")}%`, `${v("sa_suppliers_in_asic")} of ${den("sa_suppliers_in_asic")} found in the ASIC company register`],
     [v("epa_orgs_matched_any_supplier"), `of ${den("epa_orgs_matched_any_supplier")} EPA licensee organisations name-match a Commonwealth supplier (${v("epa_orgs_matched_sa_supplier")} match an SA-located one)`]
   ]);
+  cards("#cards-c", [
+    [v("land_vacant_ha"), `hectares vacant of ${den("land_vacant_ha")} surveyed (2018)`],
+    [v("land_developed_ha"), `hectares developed of ${den("land_developed_ha")} surveyed (2018)`],
+    [v("land_lgas_surveyed"), `of ${den("land_lgas_surveyed")} areas have surveyed land`],
+    [v("salm_lgas"), `of ${den("salm_lgas")} areas have June 2026 labour figures`]
+  ]);
+  $("#lsort").replaceChildren(...LAND.map(([k, l]) => new Option(l, k, false, k === "land_vacant_ha")));
+  $("#lsort").onchange = $("#lq").oninput = () => landTable(d.lgas);
+  landTable(d.lgas);
   $("#filter-note").textContent =
     `Non-organisation filter: supplier details are withheld for ${v("austender_name_withheld")} of ${den("austender_name_withheld")} contract notices, which therefore carry no state (SA figures are a lower bound). ` +
     `EPA licensee names are withheld for ${v("epa_rows_name_withheld")} of ${den("epa_rows_name_withheld")} activity records.`;

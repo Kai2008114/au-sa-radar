@@ -16,14 +16,19 @@ Aggregates only (council area, activity class, procurement segment). No personal
 | npi_facilities_2014_15 | Facilities in the Data.SA NPI subset, 2014/15 |
 | npi_pm10_air_t, npi_nox_air_t | Total reported emissions to air, tonnes, 2014/15. Blank where fewer than 3 facilities report |
 
+| land_surveyed_2018 | Whether the 2018 industrial land survey has any site in the area |
+| land_total_ha, land_developed_ha, land_vacant_ha, land_agricultural_ha, land_vacant_pct | Data.SA Industrial Land, survey year 2018, intersected with the area boundaries (GDA2020 / Australian Albers). Whole sites, including extractive land and parts outside industrial zones. Developed = surveyed as occupied. Blank where not surveyed |
+| employment_zone_ha_2026 | Planning and Design Code zones (15 December 2026): Employment, Strategic Employment, Employment (Bulk Handling), Employment (Enterprise), Strategic Innovation. Zoned area, not vacant or serviced land |
+| unemployment_rate_pct_jun2026, labour_force_jun2026 | Small Area Labour Markets, June quarter 2026, smoothed. Four unincorporated areas are only published as one total and are blank |
+
 ## Procurement
 AusTender OCDS contract notices by publication date. Supplier details are withheld where the supplier name does not look like an organisation; those notices have no supplier state, so South Australian figures are a lower bound. Values are contract values as published, not payments.
 Business Register and ASIC matching is exact on the supplier identifier.
 
 ## Sources and licences
-Data.SA local government areas, AusTender OCDS, Australian Business Register bulk extract and ASIC company register: CC BY 3.0 AU (https://creativecommons.org/licenses/by/3.0/au/). Data.SA EPA licensed activities, SARIG mines and NPI SA subset: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from source data (filtered, matched and aggregated).
+Data.SA local government areas, AusTender OCDS, Australian Business Register bulk extract and ASIC company register: CC BY 3.0 AU (https://creativecommons.org/licenses/by/3.0/au/). Data.SA EPA licensed activities, SARIG mines and NPI SA subset: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Data.SA Industrial Land and Planning and Design Code zones: CC BY 3.0 AU. Small Area Labour Markets (Commonwealth of Australia, DEWR): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from source data (filtered, matched and aggregated).
 
 ## Limits
-Counts are not a measure of environmental harm or compliance. The NPI subset is historical. The area layers are snapshots at the time of retrieval.
+The land survey dates from 2018. Counts are not a measure of environmental harm or compliance. The NPI subset is historical. The area layers are snapshots at the time of retrieval.
 
 Contact: research@taiwancapex.com

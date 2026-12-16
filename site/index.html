@@ -18,7 +18,7 @@
 <header class="hero"><div class="wrap">
   <p class="kicker">Open data project · aggregate statistics only · non-individual / no PII</p>
   <h1>SA Industrial Environment and Procurement Radar</h1>
-  <p class="lead">Where South Australia's licensed industrial activity and mining sit, by council area, and how licensed organisations appear in Commonwealth procurement.</p>
+  <p class="lead">Where South Australia's licensed industrial activity and mining sit, by council area, and how licensed organisations appear in Commonwealth procurement, with industrial land status (2018) and labour market figures (June 2026).</p>
 </div></header>
 <main class="wrap">
   <section aria-labelledby="h-m">
@@ -30,6 +30,9 @@
         <tr><td><a href="https://data.sa.gov.au/data/dataset/https-www-waterconnect-sa-gov-au-content-downloads-dewnr-topo-epa-activities-sag-shp-zip">Data.SA: EPA licensed activities</a> (EPA SA)</td><td>Licence counts by area and activity class</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
         <tr><td><a href="https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries">Data.SA: SARIG major mines, quarries and developing projects</a> (DEM)</td><td>Site counts by area</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
         <tr><td><a href="https://data.sa.gov.au/data/dataset/south-australian-subset-of-national-pollutant-inventory-data">Data.SA: National Pollutant Inventory, SA subset</a> (EPA SA), <b>2014/15, historical</b></td><td>Reporting facilities and air emissions by area</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+        <tr><td><a href="https://data.sa.gov.au/data/dataset/industrial-land-2018">Data.SA: Industrial Land</a>, <b>survey year 2018</b></td><td>Developed, vacant and agricultural land by area</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
+        <tr><td><a href="https://data.sa.gov.au/data/dataset/planning-and-design-code-zones">Data.SA: Planning and Design Code zones</a>, version of 15 December 2026</td><td>Current employment zoning by area</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
+        <tr><td><a href="https://www.jobsandskills.gov.au/data/small-area-labour-markets">Small Area Labour Markets</a> (Department of Employment and Workplace Relations), June quarter 2026, smoothed</td><td>Unemployment rate and labour force by area</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
         <tr><td><a href="https://www.tenders.gov.au/">AusTender</a> OCDS (<a href="https://api.tenders.gov.au/">API</a>, Department of Finance)</td><td>Commonwealth contract notices</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
         <tr><td><a href="https://data.gov.au/data/dataset/abn-bulk-extract">Australian Business Register bulk extract</a> (<a href="https://abr.business.gov.au/">ABR</a>); <a href="https://data.gov.au/data/dataset/asic-companies">ASIC company register</a> (data.gov.au)</td><td>Exact identifier matching of suppliers</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
       </tbody></table></div>
@@ -46,6 +49,7 @@
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-a" aria-controls="p-a" aria-selected="true">Environment by council area</button>
     <button role="tab" id="t-b" aria-controls="p-b" aria-selected="false">Procurement alignment</button>
+    <button role="tab" id="t-c" aria-controls="p-c" aria-selected="false">Industrial land and labour</button>
   </nav>
 
   <section id="p-a" role="tabpanel" aria-labelledby="t-a">
@@ -82,6 +86,19 @@
     <p class="note" id="seg-note"></p>
     <div class="tbl-wrap"><table id="seg"><thead></thead><tbody></tbody></table></div>
     <p class="note">Matched suppliers by council area are in the ranking table and CSV. Procurement records give a supplier postcode only, so contract counts are not allocated to council areas.</p>
+  </section>
+
+  <section id="p-c" role="tabpanel" aria-labelledby="t-c" hidden>
+    <div class="cards" id="cards-c"></div>
+    <h2>Industrial land and labour by council area</h2>
+    <p class="note">Land status is from a <b>2018 survey</b> of land wholly or partly in industrial zones, including future zones, and includes extractive land. "Vacant" does not mean serviced or available. "Not surveyed" means the survey has no record for the area, not that it has no industrial land.</p>
+    <p class="note">Employment zoning is the current (December 2026) area of Employment, Strategic Employment, Employment (Bulk Handling), Employment (Enterprise) and Strategic Innovation zones. It is measured differently from the 2018 survey, so the two cannot be subtracted. Unemployment and labour force are for June 2026; a dash means not published for that area.</p>
+    <div class="controls">
+      <label>Search <input type="search" id="lq" placeholder="Filter council area..." aria-label="Filter council area in land table"></label>
+      <label>Rank by <select id="lsort"></select></label>
+      <span class="note" id="lcount" aria-live="polite"></span>
+    </div>
+    <div class="tbl-wrap tall"><table id="land"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section aria-labelledby="h-d">

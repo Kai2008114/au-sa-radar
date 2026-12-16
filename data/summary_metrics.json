@@ -143,5 +143,30 @@
   "value": 458,
   "denominator": 458,
   "denominator_label": "reporting facilities"
+ },
+ "land_lgas_surveyed": {
+  "value": 27,
+  "denominator": 74,
+  "denominator_label": "areas"
+ },
+ "land_total_ha": {
+  "value": 24468,
+  "denominator": 24468,
+  "denominator_label": "hectares of surveyed land inside the areas"
+ },
+ "land_vacant_ha": {
+  "value": 3219,
+  "denominator": 24468,
+  "denominator_label": "hectares of surveyed land"
+ },
+ "land_developed_ha": {
+  "value": 16120,
+  "denominator": 24468,
+  "denominator_label": "hectares of surveyed land"
+ },
+ "salm_lgas": {
+  "value": 70,
+  "denominator": 74,
+  "denominator_label": "areas"
  }
 }

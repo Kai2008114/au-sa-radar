@@ -34,7 +34,8 @@ class Privacy(unittest.TestCase):
         names = {n for n in names if len(n) >= 12 and " " in n and n not in areas}
         blob = "\n".join(TEXT.values()).lower()
         # generic phrases that are also registered names, and the two publishers/recipients we cite
-        allow = {"department of finance", "open contracting partnership", "local government"}
+        allow = {"department of finance", "open contracting partnership", "local government",
+                 "department of employment and workplace relations"}
         hits = sorted(n for n in names - allow if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(n), blob))
         self.assertEqual(hits, [])
 
@@ -83,6 +84,18 @@ class Totals(unittest.TestCase):
         rows = list(csv.DictReader(io.StringIO(TEXT[os.path.join(R, "site", "data", "sa_lga_benchmark.csv")])))
         self.assertEqual([r["lga"] for r in rows], [r["lga"] for r in D["lgas"]])
         self.assertEqual(sum(int(r["mine_sites"]) for r in rows), M["mine_sites"])
+
+    def test_land_and_labour(self):
+        for r in D["lgas"]:
+            keys = ("land_total_ha", "land_developed_ha", "land_vacant_ha", "land_agricultural_ha")
+            if not r["land_surveyed_2018"]:
+                self.assertEqual([r[k] for k in keys + ("land_vacant_pct",)], [None] * 5, r["lga"])
+                continue
+            self.assertAlmostEqual(sum(r[k] for k in keys[1:]), r["land_total_ha"], delta=0.2)
+            self.assertTrue(0 <= r["land_vacant_pct"] <= 100, r["lga"])
+        s = sum(r["land_total_ha"] or 0 for r in D["lgas"])
+        self.assertAlmostEqual(s, M["land_total_ha"], delta=5)
+        self.assertEqual(sum(r["labour_force_jun2026"] is None for r in D["lgas"]), 4)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ South Australian environment licences, mines, pollutant reporting and Commonweal
 
 ## Run and build
 
-Python 3.10 or later, standard library only (`pytest` for the tests).
+Python 3.10 or later (`pytest` for the tests). The site build uses the standard library only; the industrial land and labour steps also need `shapely`, `pyproj`, `pandas` and `openpyxl`.
 
 View the published site:
 
@@ -26,6 +26,12 @@ ignored by git because they contain organisation names.
        work/data_sa/mines_developing_projects___minerals.json
        raw/npi_2014_15.csv
 
+   and these for industrial land and labour:
+
+       work/land/IndustrialLand2018_GDA2020.geojson
+       work/land/PDCodeZones_GDA2020.geojson
+       work/jsa/salm_smoothed_lga_asgs2025_jun2026.xlsx
+
 2. Download the ABR bulk extract and the ASIC company register from data.gov.au.
 3. Load, then build and test:
 
@@ -33,6 +39,8 @@ ignored by git because they contain organisation names.
        python etl/au_xlink_build.py abr <abr1.zip> <abr2.zip>
        python etl/au_xlink_build.py asic <company.zip>
        python etl/au_data_sa.py
+       python etl/industrial_land_lga.py
+       python etl/salm_lga.py
        python scripts/build.py
        python -m pytest -q tests
 

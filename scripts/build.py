@@ -1,6 +1,7 @@
 """Build public aggregate files from au_xlink.db (opened read-only).
 Usage: python scripts/build.py
 Inputs: AU_XLINK_DB, DATA_SA_DIR, NPI_CSV (defaults under work/ and raw/, see README). CROSSWALK_DB is optional.
+Also reads LAND_LABOUR_DIR: the two tables written by etl/industrial_land_lga.py and etl/salm_lga.py.
 Output: site/data/{public.json,sa_lga_benchmark.csv}, data/summary_metrics.json
 No organisation or person names, registry numbers or coordinates are written anywhere."""
 import csv, json, math, os, re, sqlite3, collections
@@ -11,6 +12,7 @@ DB_PATH = os.environ.get("AU_XLINK_DB", os.path.join(WORK, "au_xlink.db"))
 SRC = os.environ.get("DATA_SA_DIR", os.path.join(WORK, "data_sa"))
 NPI_CSV = os.environ.get("NPI_CSV", os.path.join(ROOT, "raw", "npi_2014_15.csv"))
 CROSSWALK_DB = os.environ.get("CROSSWALK_DB")  # optional entity-resolution table, not part of this repository
+EXTRA = os.environ.get("LAND_LABOUR_DIR", os.path.join(WORK, "analysis"))
 MIN_CELL = 5       # procurement-match counts below this are suppressed
 MIN_NPI_FAC = 3    # emission totals shown only where at least this many facilities report
 
@@ -236,6 +238,14 @@ def build():
             npi_located += 1
             s = npi_lga[n]; s[0] += 1; s[1] += d["pm10"]; s[2] += d["nox"]
 
+    # ---- industrial land (2018) and labour (SALM)
+    def table_by_lga(name):
+        with open(os.path.join(EXTRA, name), encoding="utf-8", newline="") as f:
+            return {r["lga"]: r for r in csv.DictReader(f)}
+    land, salm = table_by_lga("sa_lga_industrial_land.csv"), table_by_lga("sa_lga_salm.csv")
+    quarter = {r["quarter"] for r in salm.values()}
+    assert quarter == {"2026-06"}, quarter  # 換季時一併改頁面與 methodology 的日期字樣
+
     # ---- LGA table
     lgas = []
     for name, lgatype in q("select lga,lga_type from sa_lga_stats order by lga"):
@@ -252,6 +262,17 @@ def build():
             npi_facilities_2014_15=nf,
             npi_pm10_air_t=round(pm / 1000, 1) if nf >= MIN_NPI_FAC else None,
             npi_nox_air_t=round(nox / 1000, 1) if nf >= MIN_NPI_FAC else None))
+        a, w = land[name], salm[name]
+        total = float(a["total_ha"])
+        surveyed = total > 0
+        ha = lambda k: round(float(a[k]), 1) if surveyed else None  # 未調查不填 0
+        lgas[-1].update(
+            land_surveyed_2018=surveyed, land_total_ha=ha("total_ha"), land_developed_ha=ha("developed_ha"),
+            land_vacant_ha=ha("vacant_ha"), land_agricultural_ha=ha("agricultural_other_ha"),
+            land_vacant_pct=round(100 * float(a["vacant_ha"]) / total, 1) if surveyed else None,
+            employment_zone_ha_2026=round(float(a["code_employment_zone_ha"]), 1),
+            unemployment_rate_pct_jun2026=num(w["unemployment_rate_pct"]) if w["unemployment_rate_pct"] else None,
+            labour_force_jun2026=int(float(w["labour_force"])) if w["labour_force"] else None)
 
     def mt(value, den, label):
         return dict(value=value, denominator=den, denominator_label=label)
@@ -291,6 +312,15 @@ def build():
     if CROSSWALK_DB:
         rows = ro(CROSSWALK_DB).execute("select source_key from crosswalk_links where source_system='au_xlink.austender_supplier' and match_method='exact_id'")
         metrics["crosswalk_supplier_links"] = mt(len({r[0] for r in rows} & all_abn), len(all_abn), "distinct supplier identifiers, all states")
+    surveyed = [r for r in lgas if r["land_surveyed_2018"]]
+    tot = lambda k: round(sum(float(r[k]) for r in land.values()))
+    metrics.update(
+        land_lgas_surveyed=mt(len(surveyed), len(lgas), "areas"),
+        land_total_ha=mt(tot("total_ha"), tot("total_ha"), "hectares of surveyed land inside the areas"),
+        land_vacant_ha=mt(tot("vacant_ha"), tot("total_ha"), "hectares of surveyed land"),
+        land_developed_ha=mt(tot("developed_ha"), tot("total_ha"), "hectares of surveyed land"),
+        salm_lgas=mt(sum(r["labour_force_jun2026"] is not None for r in lgas), len(lgas), "areas"))
+
     public = dict(metrics=metrics, lgas=lgas, activities=activities, segments=segments,
                   thresholds=dict(min_cell=MIN_CELL, min_npi_facilities=MIN_NPI_FAC))
     write(public)
