@@ -1,0 +1,89 @@
+import csv, io, json, os, re, sqlite3, sys, unittest
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(R, "scripts"))
+import build as B
+
+FILES = [os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(R, "site")) for f in fs]
+FILES += [os.path.join(R, "data", "summary_metrics.json")]
+TEXT = {f: open(f, encoding="utf-8").read() for f in FILES}
+D = json.loads(TEXT[os.path.join(R, "site", "data", "public.json")])
+M = {k: v["value"] for k, v in D["metrics"].items()}
+
+
+class Privacy(unittest.TestCase):
+    def test_no_registry_numbers(self):
+        for f, t in TEXT.items():
+            self.assertEqual(re.findall(r"(?<!\d)(?:\d[ ]?){8}\d(?:(?:[ ]?\d){2})?(?![ ]?\d)", t), [], f)
+
+    def test_no_company_suffix(self):
+        for f, t in TEXT.items():
+            self.assertIsNone(re.search(r"\b(pty|ltd|limited)\b", t, re.I), f)
+
+    @unittest.skipUnless(os.path.exists(B.DB_PATH) and os.path.exists(B.NPI_CSV), "needs the locally built database and NPI file")
+    def test_no_source_names(self):
+        names = set()
+        au = B.ro(B.DB_PATH)
+        for sql in ("select licensee_name from sa_epa_extra", "select operating_company from sa_mines",
+                    "select project_name from sa_mines", "select supplier_name from austender_awards"):
+            names |= {r[0].lower().strip() for r in au.execute(sql) if r[0]}
+        with open(B.NPI_CSV, encoding="utf-8-sig", errors="replace", newline="") as f:
+            for r in csv.DictReader(f):
+                names |= {r["registered_business_name"].lower().strip(), r["facility_name"].lower().strip()}
+        areas = " | ".join(r["lga"].lower() for r in D["lgas"])
+        names = {n for n in names if len(n) >= 12 and " " in n and n not in areas}
+        blob = "\n".join(TEXT.values()).lower()
+        # generic phrases that are also registered names, and the two publishers/recipients we cite
+        allow = {"department of finance", "open contracting partnership", "local government"}
+        hits = sorted(n for n in names - allow if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(n), blob))
+        self.assertEqual(hits, [])
+
+    def test_cell_zero_vs_suppressed(self):
+        self.assertEqual([B.cell(n) for n in (0, 1, 4, 5, 12)], [0, "<5", "<5", 5, 12])
+        for r in D["lgas"]:
+            if r["licensee_organisations"] == 0:
+                self.assertEqual(r["matched_suppliers"], 0, r["lga"])
+                self.assertIsNone(r["matched_pct"])
+        self.assertTrue(any(r["matched_suppliers"] == 0 for r in D["lgas"]))
+
+    def test_scope_sentence_matches_metrics(self):
+        t = TEXT[os.path.join(R, "site", "index.html")]
+        s = "{:,} licences covering {:,} licensed activities; {:,} distinct organisations".format(
+            M["epa_licences"], M["epa_activity_rows"], M["epa_organisations"])
+        self.assertEqual(t.count(s), 2)
+
+    def test_small_cells(self):
+        for r in D["lgas"] + D["activities"]:
+            m = r["matched_suppliers"]
+            self.assertTrue(m == 0 or m == "<5" and r["matched_pct"] is None or isinstance(m, int) and m >= 5)
+        for r in D["lgas"]:
+            if r["npi_facilities_2014_15"] < 3:
+                self.assertIsNone(r["npi_pm10_air_t"]); self.assertIsNone(r["npi_nox_air_t"])
+
+
+class Totals(unittest.TestCase):
+    def test_lga_sums(self):
+        s = lambda k: sum(r[k] for r in D["lgas"])
+        self.assertEqual(len(D["lgas"]), M["lga_count"])
+        self.assertEqual(s("mine_sites"), M["mine_sites"])
+        self.assertEqual(s("mines_operating"), M["mines_operating"])
+        self.assertEqual(s("development_projects"), M["development_projects"])
+        self.assertEqual(s("npi_facilities_2014_15"), M["npi_facilities_located"])
+        self.assertGreaterEqual(s("epa_licences"), M["epa_licences_located"])
+
+    def test_segment_and_filter_sums(self):
+        self.assertEqual(sum(r["contracts"] for r in D["segments"]), M["sa_contracts"])
+        self.assertAlmostEqual(sum(r["value_aud_m"] for r in D["segments"]), M["sa_value_aud_m"], delta=0.05 * len(D["segments"]))
+        self.assertEqual(M["epa_rows_organisation"] + M["epa_rows_name_withheld"], M["epa_activity_rows"])
+
+    def test_bounds_and_csv(self):
+        for k, m in D["metrics"].items():
+            if isinstance(m["value"], int) and not k.endswith("_pct"):
+                self.assertLessEqual(m["value"], m["denominator"], k)
+        rows = list(csv.DictReader(io.StringIO(TEXT[os.path.join(R, "site", "data", "sa_lga_benchmark.csv")])))
+        self.assertEqual([r["lga"] for r in rows], [r["lga"] for r in D["lgas"]])
+        self.assertEqual(sum(int(r["mine_sites"]) for r in rows), M["mine_sites"])
+
+
+if __name__ == "__main__":
+    unittest.main()

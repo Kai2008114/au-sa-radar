@@ -1,0 +1,147 @@
+{
+ "lga_count": {
+  "value": 74,
+  "denominator": 74,
+  "denominator_label": "SA local government areas and unincorporated areas in the boundary file"
+ },
+ "lgas_with_licence": {
+  "value": 71,
+  "denominator": 74,
+  "denominator_label": "areas"
+ },
+ "epa_licences": {
+  "value": 1665,
+  "denominator": 1665,
+  "denominator_label": "distinct EPA SA licences"
+ },
+ "epa_licences_located": {
+  "value": 1656,
+  "denominator": 1665,
+  "denominator_label": "distinct licences"
+ },
+ "epa_activity_rows": {
+  "value": 4531,
+  "denominator": 4531,
+  "denominator_label": "licensed activity records"
+ },
+ "epa_rows_organisation": {
+  "value": 4367,
+  "denominator": 4531,
+  "denominator_label": "licensed activity records"
+ },
+ "epa_rows_name_withheld": {
+  "value": 164,
+  "denominator": 4531,
+  "denominator_label": "licensed activity records"
+ },
+ "epa_organisations": {
+  "value": 1093,
+  "denominator": 1093,
+  "denominator_label": "distinct organisation licensee names"
+ },
+ "epa_orgs_matched_any_supplier": {
+  "value": 40,
+  "denominator": 1093,
+  "denominator_label": "distinct organisation licensee names"
+ },
+ "epa_orgs_matched_sa_supplier": {
+  "value": 19,
+  "denominator": 1093,
+  "denominator_label": "distinct organisation licensee names"
+ },
+ "mine_sites": {
+  "value": 110,
+  "denominator": 110,
+  "denominator_label": "mine, quarry and project sites"
+ },
+ "mines_operating": {
+  "value": 53,
+  "denominator": 110,
+  "denominator_label": "sites"
+ },
+ "development_projects": {
+  "value": 38,
+  "denominator": 110,
+  "denominator_label": "sites"
+ },
+ "austender_contracts": {
+  "value": 55244,
+  "denominator": 55244,
+  "denominator_label": "contract notices published in the window"
+ },
+ "austender_window": {
+  "value": "2025-12-15 to 2026-12-15",
+  "denominator": 55244,
+  "denominator_label": "contract notices"
+ },
+ "austender_value_aud_b": {
+  "value": 61.9,
+  "denominator": 55244,
+  "denominator_label": "contract notices"
+ },
+ "austender_name_withheld": {
+  "value": 10560,
+  "denominator": 55244,
+  "denominator_label": "contract notices"
+ },
+ "sa_contracts": {
+  "value": 1969,
+  "denominator": 55244,
+  "denominator_label": "contract notices"
+ },
+ "sa_contracts_pct": {
+  "value": 3.6,
+  "denominator": 55244,
+  "denominator_label": "contract notices"
+ },
+ "sa_value_aud_m": {
+  "value": 1610.0,
+  "denominator": 61900.2,
+  "denominator_label": "AUD million, all notices"
+ },
+ "sa_suppliers": {
+  "value": 563,
+  "denominator": 8675,
+  "denominator_label": "distinct supplier registry identifiers, all states"
+ },
+ "sa_suppliers_in_abr": {
+  "value": 559,
+  "denominator": 563,
+  "denominator_label": "distinct SA supplier identifiers"
+ },
+ "sa_suppliers_in_abr_pct": {
+  "value": 99.3,
+  "denominator": 563,
+  "denominator_label": "distinct SA supplier identifiers"
+ },
+ "sa_suppliers_in_asic": {
+  "value": 408,
+  "denominator": 563,
+  "denominator_label": "distinct SA supplier identifiers"
+ },
+ "sa_suppliers_in_asic_pct": {
+  "value": 72.5,
+  "denominator": 563,
+  "denominator_label": "distinct SA supplier identifiers"
+ },
+ "crosswalk_supplier_links": {
+  "value": 8202,
+  "denominator": 8675,
+  "denominator_label": "distinct supplier identifiers, all states"
+ },
+ "npi_rows": {
+  "value": 3473,
+  "denominator": 3473,
+  "denominator_label": "facility-substance rows, 2014/15"
+ },
+ "npi_facilities": {
+  "value": 458,
+  "denominator": 458,
+  "denominator_label": "reporting facilities, 2014/15"
+ },
+ "npi_facilities_located": {
+  "value": 458,
+  "denominator": 458,
+  "denominator_label": "reporting facilities"
+ }
+}

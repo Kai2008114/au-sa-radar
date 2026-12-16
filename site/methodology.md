@@ -1,0 +1,29 @@
+# SA Industrial Environment and Procurement Radar: methodology
+
+Aggregates only (council area, activity class, procurement segment). No personal or organisation names, business registry numbers or coordinates.
+
+## Fields in sa_lga_benchmark.csv
+| Field | Definition |
+|---|---|
+| lga, lga_type | Council area or unincorporated area from the Data.SA boundary file (GDA2020) |
+| area_km2 | Land area computed from the boundary polygons (spherical approximation) |
+| epa_licences | Distinct EPA SA licences with an activity located in the area. A licence active in two areas counts in both |
+| epa_licences_per_1000km2 | epa_licences / area_km2 x 1000 |
+| epa_activities | EPA licensed activity records located in the area |
+| licensee_organisations | Distinct organisation licensee names (names that look like a natural person are excluded) |
+| matched_suppliers, matched_pct | Licensee organisation names equal, after normalisation, to an AusTender supplier name. Unverified name match. Values from 1 to 4 are shown as <5; zero is shown as 0 |
+| mine_sites, mines_operating, development_projects | SARIG sites; "operating" by development status; "development projects" are records with project status Mining Projects |
+| npi_facilities_2014_15 | Facilities in the Data.SA NPI subset, 2014/15 |
+| npi_pm10_air_t, npi_nox_air_t | Total reported emissions to air, tonnes, 2014/15. Blank where fewer than 3 facilities report |
+
+## Procurement
+AusTender OCDS contract notices by publication date. Supplier details are withheld where the supplier name does not look like an organisation; those notices have no supplier state, so South Australian figures are a lower bound. Values are contract values as published, not payments.
+Business Register and ASIC matching is exact on the supplier identifier.
+
+## Sources and licences
+Data.SA local government areas, AusTender OCDS, Australian Business Register bulk extract and ASIC company register: CC BY 3.0 AU (https://creativecommons.org/licenses/by/3.0/au/). Data.SA EPA licensed activities, SARIG mines and NPI SA subset: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from source data (filtered, matched and aggregated).
+
+## Limits
+Counts are not a measure of environmental harm or compliance. The NPI subset is historical. The area layers are snapshots at the time of retrieval.
+
+Contact: research@taiwancapex.com

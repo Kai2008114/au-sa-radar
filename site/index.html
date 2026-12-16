@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SA Industrial Environment and Procurement Radar</title>
+<meta name="description" content="South Australian environment licences, mines, pollutant reporting and Commonwealth procurement, aggregated by council area and industry. No individual or organisation names.">
+<link rel="canonical" href="https://au-sa-radar.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SA Industrial Environment and Procurement Radar">
+<meta property="og:description" content="South Australian environment licences, mines, pollutant reporting and Commonwealth procurement by council area and industry. Aggregates only.">
+<meta property="og:url" content="https://au-sa-radar.pages.dev/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="kicker">Open data project · aggregate statistics only · non-individual / no PII</p>
+  <h1>SA Industrial Environment and Procurement Radar</h1>
+  <p class="lead">Where South Australia's licensed industrial activity and mining sit, by council area, and how licensed organisations appear in Commonwealth procurement.</p>
+</div></header>
+<main class="wrap">
+  <section aria-labelledby="h-m">
+    <h2 id="h-m">Sources and method</h2>
+    <div class="tbl-wrap"><table class="wraptext">
+      <thead><tr><th>Source</th><th>Used for</th><th>Licence</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://data.sa.gov.au/data/dataset/local-government-areas">Data.SA: Local Government Areas</a> (Department for Housing and Urban Development)</td><td>Area boundaries and computed land area</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
+        <tr><td><a href="https://data.sa.gov.au/data/dataset/https-www-waterconnect-sa-gov-au-content-downloads-dewnr-topo-epa-activities-sag-shp-zip">Data.SA: EPA licensed activities</a> (EPA SA)</td><td>Licence counts by area and activity class</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+        <tr><td><a href="https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries">Data.SA: SARIG major mines, quarries and developing projects</a> (DEM)</td><td>Site counts by area</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+        <tr><td><a href="https://data.sa.gov.au/data/dataset/south-australian-subset-of-national-pollutant-inventory-data">Data.SA: National Pollutant Inventory, SA subset</a> (EPA SA), <b>2014/15, historical</b></td><td>Reporting facilities and air emissions by area</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+        <tr><td><a href="https://www.tenders.gov.au/">AusTender</a> OCDS (<a href="https://api.tenders.gov.au/">API</a>, Department of Finance)</td><td>Commonwealth contract notices</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
+        <tr><td><a href="https://data.gov.au/data/dataset/abn-bulk-extract">Australian Business Register bulk extract</a> (<a href="https://abr.business.gov.au/">ABR</a>); <a href="https://data.gov.au/data/dataset/asic-companies">ASIC company register</a> (data.gov.au)</td><td>Exact identifier matching of suppliers</td><td><a href="https://creativecommons.org/licenses/by/3.0/au/">CC BY 3.0 AU</a></td></tr>
+      </tbody></table></div>
+    <ul class="note">
+      <li>Adapted from source data (filtered, matched and aggregated).</li>
+      <li>Areas are assigned by testing each site's coordinates (polygon centroid for EPA activities) against the council boundaries.</li>
+      <li>Licensee names that look like a natural person or sole trader are removed before storage. No personal or organisation names, business registry numbers or coordinates are published.</li>
+      <li>"Matched suppliers" means a licensee organisation name equals an AusTender supplier name after normalisation. The EPA layer carries no business identifier, so this is an <b>unverified name match</b>, not proof of identity.</li>
+      <li>Counts of matched suppliers from 1 to 4 are shown as "&lt;<span class="mc"></span>"; zero is shown as 0. Emission totals are shown only where at least <span class="mn"></span> facilities report.</li>
+      <li>Licence or emission volume is not a measure of environmental harm or compliance.</li>
+    </ul>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-a" aria-controls="p-a" aria-selected="true">Environment by council area</button>
+    <button role="tab" id="t-b" aria-controls="p-b" aria-selected="false">Procurement alignment</button>
+  </nav>
+
+  <section id="p-a" role="tabpanel" aria-labelledby="t-a">
+    <div class="cards" id="cards-a"></div>
+    <p class="scope">1,665 licences covering 4,531 licensed activities; 1,093 distinct organisations after non-organisation filtering.</p>
+    <h2 id="h-chart">Top 15 SA Council Areas: EPA Licensed Activities vs. Historical NPI Facilities (2014/15)</h2>
+    <p class="note">Counts show how records are distributed between areas only. They do not indicate breaches or environmental harm. Areas are the 15 with the most licensed activities.</p>
+    <p class="legend"><span class="k k1"></span>EPA licensed activities <span class="k k2"></span>NPI reporting facilities (2014/15, historical)</p>
+    <div id="chart"></div>
+    <h2>Compare areas</h2>
+    <div class="controls">
+      <label>Area A <select id="c1"></select></label>
+      <label>Area B <select id="c2"></select></label>
+    </div>
+    <div class="tbl-wrap"><table id="cmp"><thead></thead><tbody></tbody></table></div>
+    <h2>Ranking</h2>
+    <div class="controls">
+      <label>Search <input type="search" id="q" placeholder="Filter council area..." aria-label="Filter council area"></label>
+      <label>Rank by <select id="sort"></select></label>
+      <span class="note" id="count" aria-live="polite"></span>
+    </div>
+    <p class="note">Density favours small urban areas; compare it together with the licence count. A dash means not shown or no data. NPI figures are for 2014/15. Select a column heading to sort; hover a heading for its full name.</p>
+    <div class="tbl-wrap tall"><table id="rank"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="p-b" role="tabpanel" aria-labelledby="t-b" hidden>
+    <div class="cards" id="cards-b"></div>
+    <p class="scope">1,665 licences covering 4,531 licensed activities; 1,093 distinct organisations after non-organisation filtering.</p>
+    <p class="note" id="filter-note"></p>
+    <h2>Licensed activity class and Commonwealth supply</h2>
+    <p class="note">Statewide. A licence or organisation can appear in more than one class, so rows do not add up to the totals.</p>
+    <div class="tbl-wrap"><table id="act"><thead></thead><tbody></tbody></table></div>
+    <h2>South Australian supplier contracts by procurement segment</h2>
+    <p class="note" id="seg-note"></p>
+    <div class="tbl-wrap"><table id="seg"><thead></thead><tbody></tbody></table></div>
+    <p class="note">Matched suppliers by council area are in the ranking table and CSV. Procurement records give a supplier postcode only, so contract counts are not allocated to council areas.</p>
+  </section>
+
+  <section aria-labelledby="h-d">
+    <h2 id="h-d">Download</h2>
+    <ul>
+      <li><a href="data/sa_lga_benchmark.csv" download>Council area benchmark (CSV)</a></li>
+      <li><a href="methodology.md" download>Methodology and field definitions (Markdown)</a></li>
+    </ul>
+    <p class="note">Please attribute the original publishers listed above and this project when reusing.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <p>TaiwanCapex / Daedalus Research · <a href="mailto:research@taiwancapex.com">research@taiwancapex.com</a> · <a href="https://taiwancapex.com/">taiwancapex.com</a></p>
+  <p>© 2026 TaiwanCapex for page design and derived aggregates; source data remains under its publishers' licences. Provided as is, without warranty. This is not an assessment of any individual business, and it is not endorsed by any government agency or publisher.</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
