@@ -17,6 +17,7 @@ CC BY 4.0 above covers this project's compilation only. It does not replace the 
 | Data.SA EPA licensed activities; SARIG mines; National Pollutant Inventory SA subset | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
 | Data.SA Industrial Land (2018); Planning and Design Code zones | CC BY 3.0 AU, https://creativecommons.org/licenses/by/3.0/au/ |
 | Small Area Labour Markets (Commonwealth of Australia, DEWR) | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
+| Australian Bureau of Statistics: Regional population (2025); Census 2021 DataPacks and GeoPackages | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
 
 The source data was filtered, matched and aggregated.
 

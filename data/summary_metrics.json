@@ -168,5 +168,20 @@
   "value": 70,
   "denominator": 74,
   "denominator_label": "areas"
+ },
+ "erp_lgas": {
+  "value": 70,
+  "denominator": 74,
+  "denominator_label": "areas"
+ },
+ "erp_residents": {
+  "value": 1899664,
+  "denominator": 1899664,
+  "denominator_label": "estimated residents, 2025, in areas with their own figure"
+ },
+ "sa_contracts_allocated": {
+  "value": 1919,
+  "denominator": 1969,
+  "denominator_label": "contract notices to SA suppliers"
  }
 }

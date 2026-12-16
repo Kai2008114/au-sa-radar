@@ -35,7 +35,7 @@ class Privacy(unittest.TestCase):
         blob = "\n".join(TEXT.values()).lower()
         # generic phrases that are also registered names, and the two publishers/recipients we cite
         allow = {"department of finance", "open contracting partnership", "local government",
-                 "department of employment and workplace relations"}
+                 "department of employment and workplace relations", "australian bureau of statistics"}
         hits = sorted(n for n in names - allow if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(n), blob))
         self.assertEqual(hits, [])
 
@@ -96,6 +96,33 @@ class Totals(unittest.TestCase):
         s = sum(r["land_total_ha"] or 0 for r in D["lgas"])
         self.assertAlmostEqual(s, M["land_total_ha"], delta=5)
         self.assertEqual(sum(r["labour_force_jun2026"] is None for r in D["lgas"]), 4)
+
+    def test_population_rates(self):
+        rows = [r for r in D["lgas"] if r["erp_2025"]]
+        self.assertEqual(len(rows), M["erp_lgas"])
+        self.assertEqual(len(rows), 70)
+        self.assertEqual(sum(r["erp_2025"] for r in rows), M["erp_residents"])
+        for r in D["lgas"]:
+            n, rate = r["austender_notices_est"], r["austender_notices_per_10k_residents"]
+            if not r["erp_2025"]:
+                self.assertEqual([r["epa_licences_per_10k_residents"], n, rate], [None] * 3, r["lga"])
+                continue
+            self.assertAlmostEqual(r["epa_licences_per_10k_residents"], 1e4 * r["epa_licences"] / r["erp_2025"], delta=0.051)
+            if isinstance(n, int) and n:
+                self.assertAlmostEqual(rate, 1e4 * n / r["erp_2025"], delta=1e4 * 0.5 / r["erp_2025"] + 0.051, msg=r["lga"])
+            else:
+                self.assertTrue(n in (0, "<5"), r["lga"])
+                self.assertIsNone(rate, r["lga"])
+        self.assertLessEqual(M["sa_contracts_allocated"], M["sa_contracts"])
+        self.assertGreater(M["sa_contracts_allocated"], 0.95 * M["sa_contracts"])
+
+    def test_concordance_shares(self):
+        tot = {}
+        with open(os.path.join(R, "data", "sa_poa_lga.csv"), encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                tot[r["postcode"]] = tot.get(r["postcode"], 0) + float(r["share"])
+        for k, v in tot.items():
+            self.assertAlmostEqual(v, 1, delta=0.001, msg=k)
 
 
 if __name__ == "__main__":

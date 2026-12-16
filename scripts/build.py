@@ -246,6 +246,22 @@ def build():
     quarter = {r["quarter"] for r in salm.values()}
     assert quarter == {"2026-06"}, quarter  # 換季時一併改頁面與 methodology 的日期字樣
 
+    # ---- 2025 population (ABS ERP) and supplier postcode -> council area (population weighted)
+    def read_data(name):
+        with open(os.path.join(ROOT, "data", name), encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+    pop = {r["lga"]: r for r in read_data("sa_lga_pop_industry.csv")}
+    code_lga = {r["lga_code"]: n for n, r in pop.items() if r["lga_code"]}
+    poa = collections.defaultdict(list)
+    for r in read_data("sa_poa_lga.csv"):
+        poa[r["postcode"]].append((r["lga_code"], float(r["share"])))
+    notices, allocated = collections.defaultdict(float), 0.0
+    for (pc,) in q("select supplier_postcode from austender_awards where supplier_state='SA'"):
+        for code, share in poa.get(pc, []):
+            if code in code_lga:
+                notices[code_lga[code]] += share
+                allocated += share
+
     # ---- LGA table
     lgas = []
     for name, lgatype in q("select lga,lga_type from sa_lga_stats order by lga"):
@@ -262,6 +278,13 @@ def build():
             npi_facilities_2014_15=nf,
             npi_pm10_air_t=round(pm / 1000, 1) if nf >= MIN_NPI_FAC else None,
             npi_nox_air_t=round(nox / 1000, 1) if nf >= MIN_NPI_FAC else None))
+        erp = int(pop[name]["erp_2025"]) if pop[name]["erp_2025"] else None
+        est = round(notices[name]) if erp else None
+        est = None if est is None else cell(est)
+        lgas[-1].update(
+            erp_2025=erp, epa_licences_per_10k_residents=round(1e4 * lic / erp, 1) if erp else None,
+            austender_notices_est=est,
+            austender_notices_per_10k_residents=round(1e4 * notices[name] / erp, 1) if isinstance(est, int) and est else None)
         a, w = land[name], salm[name]
         total = float(a["total_ha"])
         surveyed = total > 0
@@ -320,6 +343,13 @@ def build():
         land_vacant_ha=mt(tot("vacant_ha"), tot("total_ha"), "hectares of surveyed land"),
         land_developed_ha=mt(tot("developed_ha"), tot("total_ha"), "hectares of surveyed land"),
         salm_lgas=mt(sum(r["labour_force_jun2026"] is not None for r in lgas), len(lgas), "areas"))
+
+    with_erp = [r for r in lgas if r["erp_2025"]]
+    residents = sum(r["erp_2025"] for r in with_erp)
+    metrics.update(
+        erp_lgas=mt(len(with_erp), len(lgas), "areas"),
+        erp_residents=mt(residents, residents, "estimated residents, 2025, in areas with their own figure"),
+        sa_contracts_allocated=mt(round(allocated), len(sa), "contract notices to SA suppliers"))
 
     public = dict(metrics=metrics, lgas=lgas, activities=activities, segments=segments,
                   thresholds=dict(min_cell=MIN_CELL, min_npi_facilities=MIN_NPI_FAC))

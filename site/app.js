@@ -5,10 +5,12 @@ const COLS = [
   ["epa_licences", "EPA licences"], ["epa_licences_per_1000km2", "Licences per 1,000 km²"], ["epa_activities", "Licensed activities"],
   ["licensee_organisations", "Licensee organisations"], ["matched_suppliers", "Matched suppliers"],
   ["mine_sites", "Mine sites"], ["mines_operating", "Operating"], ["development_projects", "Development projects"],
-  ["npi_facilities_2014_15", "NPI facilities"], ["npi_pm10_air_t", "PM10 to air (t)"], ["npi_nox_air_t", "NOx to air (t)"]
+  ["npi_facilities_2014_15", "NPI facilities"], ["npi_pm10_air_t", "PM10 to air (t)"], ["npi_nox_air_t", "NOx to air (t)"],
+  ["erp_2025", "Estimated residents 2025"], ["epa_licences_per_10k_residents", "Licences per 10,000 residents"],
+  ["austender_notices_est", "Contract notices (estimate by supplier postcode)"], ["austender_notices_per_10k_residents", "Estimated notices per 10,000 residents"]
 ];
 
-const SHORT = ["Licences", "Per 1,000 km²", "Activities", "Licensees", "Matched", "Mines", "Operating", "Dev. projects", "NPI sites", "PM10 (t)", "NOx (t)"];
+const SHORT = ["Licences", "Per 1,000 km²", "Activities", "Licensees", "Matched", "Mines", "Operating", "Dev. projects", "NPI sites", "PM10 (t)", "NOx (t)", "Residents 2025", "Lic. per 10k", "Notices (est.)", "Notices per 10k"];
 
 function chart(lgas) {
   const rows = [...lgas].sort((a, b) => b.epa_activities - a.epa_activities).slice(0, 15);
